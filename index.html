@@ -170,7 +170,7 @@
     <h1>When an AI agent changes a system of record,<br><em>who decides it was accepted?</em></h1>
     <p class="hero-kicker">Authorized to act is not the same as accepted by the receiver.</p>
     <p class="hero-lead">
-      FireProof sits at the receiver's transaction boundary. It verifies an AI-initiated change against the receiver's current business state, commits the business mutation and terminal acceptance record together, and produces portable signed evidence of what the receiver accepted — or rejected.
+      FireProof sits at the receiver's transaction boundary. It verifies an AI-initiated change against the receiver's current business state, commits the business change and final acceptance record together, and produces portable signed evidence of what the receiver accepted — or rejected.
     </p>
     <div class="hero-actions">
       <a href="#boundary" class="btn btn-primary">See the acceptance boundary</a>
@@ -186,7 +186,7 @@
     <div class="problem-box">
       <p><strong>Example:</strong> an agent is authorized to raise a customer's credit limit from €50k to €80k while the account is active, risk band B, record version 17.</p>
       <p>Before the write reaches the system of record, the account changes to risk band D and version 18. The agent can still be correctly authenticated. The tool call can still be permitted. The original transaction should no longer be accepted.</p>
-      <p>FireProof makes the receiver recompute that decision from its own live state. If the expected state no longer matches, the receiver rejects the transaction and records that terminal result without applying the business mutation.</p>
+      <p>FireProof makes the receiver recompute that decision from its own live state. If the expected state no longer matches, the receiver rejects the transaction and records that final result without applying the business change.</p>
     </div>
   </div>
 </section>
@@ -220,14 +220,14 @@
 <section id="boundary">
   <div class="container">
     <h2>The acceptance boundary</h2>
-    <p class="section-sub">The strongest FireProof model requires a receiving system with a controllable transactional boundary. It is not a universal proxy for arbitrary APIs.</p>
+    <p class="section-sub">FireProof is designed for receiving systems with a controllable transactional boundary. It is not a universal proxy for arbitrary APIs.</p>
     <div class="boundary-flow"><span class="c-muted">AI agent / orchestration</span>
         |
         v
 Identity / policy / approval
         |
         v
-Signed, bounded Authority
+Signed, scoped authorization
         |
         v
 <span class="c-green">FireProof receiver</span>
@@ -238,14 +238,14 @@ Signed, bounded Authority
         |
         v
 <span class="c-green">same receiver transaction</span>
-  business mutation + terminal acceptance record
+  business change + final acceptance record
         |
         v
-post-commit signed Fulfillment
+post-commit receiver-signed result
         |
         v
 portable offline-verifiable evidence</div>
-    <p class="note">If commit acknowledgement is uncertain, the receiver resolves the terminal record instead of blindly retrying the business write. Signing or evidence publication happens after commit and cannot mutate the business row.</p>
+    <p class="note">If the commit result is uncertain, the receiver checks the final acceptance record instead of blindly retrying the business write. Evidence signing happens after commit and cannot mutate the business row.</p>
   </div>
 </section>
 
@@ -266,7 +266,7 @@ portable offline-verifiable evidence</div>
         <tr>
           <td>Supplier master change</td>
           <td>PostgreSQL</td>
-          <td>Signed authority, exact-state matching, stale/expired/tampered/replay rejection, atomic host mutation + terminal record, post-commit Fulfillment and offline bundle verification.</td>
+          <td>Signed authorization, exact-state matching, stale/expired/tampered/replay rejection, atomic business change + final acceptance record, post-commit receiver-signed result and offline bundle verification.</td>
         </tr>
         <tr>
           <td>Customer credit limit</td>
@@ -279,7 +279,7 @@ portable offline-verifiable evidence</div>
     <div class="evidence-grid">
       <div class="evidence-card">
         <div class="card-title">Python verifier <span class="pass-badge">open source</span></div>
-        <div class="card-body">Standalone offline verification of trust, signatures, canonicalization, commitments and terminal linkage. Verification does not require access to the private receiver runtime or an online FireProof service.</div>
+        <div class="card-body">Standalone offline verification of trust, signatures, canonicalization, commitments and acceptance-record linkage. Verification does not require access to the private receiver runtime or an online FireProof service.</div>
       </div>
       <div class="evidence-card">
         <div class="card-title">Independent Go reviewer</div>
@@ -291,16 +291,16 @@ portable offline-verifiable evidence</div>
       </div>
       <div class="evidence-card">
         <div class="card-title">Fail-closed transaction semantics</div>
-        <div class="card-body">In the MySQL receiver test, a forced failure after the business update and terminal insert — but before COMMIT — rolls both back. A simulated lost commit acknowledgement is resolved without a second business mutation.</div>
+        <div class="card-body">In the MySQL receiver test, a forced failure after the business update and acceptance-record insert — but before COMMIT — rolls both back. A simulated lost commit acknowledgement is resolved without a second business mutation.</div>
       </div>
     </div>
 
     <div class="boundary-flow"><span class="c-muted">What receiver-owned evidence can establish</span>
-<span class="c-green">✓</span> authority and request were bound to this action
+<span class="c-green">✓</span> authorization and request were bound to this action
 <span class="c-green">✓</span> expected business state was checked at the receiver
 <span class="c-green">✓</span> replay and nonce fences were enforced
-<span class="c-green">✓</span> host mutation and terminal decision shared the transaction boundary
-<span class="c-green">✓</span> Fulfillment was signed after durable commit
+<span class="c-green">✓</span> business change and final decision shared the transaction boundary
+<span class="c-green">✓</span> receiver-signed result was produced after durable commit
 <span class="c-green">✓</span> evidence can be verified later without the agent platform</div>
 
     <p class="note"><strong>Deliberate limits:</strong> FireProof does not prove an external bank transfer completed, that a legal obligation was satisfied, that wall-clock time is objectively true, or that key custody is secure. It proves the receiver-owned acceptance facts encoded by the profile.</p>
@@ -374,7 +374,7 @@ portable offline-verifiable evidence</div>
     <h2>Contact</h2>
     <p class="section-sub">FireProof is an independent infrastructure project, not a SaaS dashboard. The useful conversation is with teams building write-enabled AI agents or consequential automation into finance, procurement and other systems of record.</p>
     <div class="contact-block">
-      <p class="contact-note">If receiver-owned transaction acceptance maps to a real boundary in your architecture, reach out directly. Technical criticism is equally useful — the point is to find where this primitive is necessary and where existing controls already make it redundant.</p>
+      <p class="contact-note">If receiver-owned transaction acceptance maps to a real boundary in your architecture, reach out directly. The project is open to technical evaluation, integration discussions and design-partner conversations.</p>
       <div class="contact-row">
         <span class="ci-label">Email</span>
         <a href="mailto:khalid@fireproofs.xyz">khalid@fireproofs.xyz</a>
