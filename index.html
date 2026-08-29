@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FireProof — Receiver-Owned Acceptance Runtime</title>
+<title>FireProof — Receiver-Owned Transaction Acceptance for AI Agents</title>
+<meta name="description" content="Authorized to act is not the same as accepted by the receiver. FireProof verifies AI-initiated transactions against live system state and records acceptance at the transaction boundary.">
+<meta property="og:title" content="FireProof — Receiver-Owned Transaction Acceptance">
+<meta property="og:description" content="Authorized to act is not the same as accepted by the receiver. FireProof makes the receiving system decide and prove what it accepted.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fireproofs.xyz/">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -16,6 +21,9 @@
     --link: #3b82d4;
     --red: #c0392b;
     --green: #1a7f37;
+    --amber-bg: #fffbeb;
+    --amber-border: #d97706;
+    --amber-text: #78350f;
     --mono: "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
   }
 
@@ -28,25 +36,26 @@
     line-height: 1.65;
   }
 
-  .container { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  .container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
 
   nav { border-bottom: 1px solid var(--border); padding: 14px 0; }
-  nav .container { display: flex; align-items: center; justify-content: space-between; }
+  nav .container { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
   .nav-logo { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); text-decoration: none; }
   .nav-logo span { color: var(--red); }
-  .nav-links { display: flex; gap: 24px; }
+  .nav-links { display: flex; gap: 22px; flex-wrap: wrap; justify-content: flex-end; }
   .nav-links a { font-size: 13px; color: var(--muted); text-decoration: none; }
   .nav-links a:hover { color: var(--text); }
 
-  .hero { padding: 64px 0 48px; border-bottom: 1px solid var(--border); }
+  .hero { padding: 68px 0 52px; border-bottom: 1px solid var(--border); }
   .hero-badge {
     display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
     text-transform: uppercase; color: var(--muted); border: 1px solid var(--border);
     border-radius: 20px; padding: 3px 10px; margin-bottom: 20px;
   }
-  .hero h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.25; margin-bottom: 20px; }
+  .hero h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.7px; line-height: 1.22; margin-bottom: 16px; max-width: 720px; }
   .hero h1 em { font-style: normal; color: var(--red); }
-  .hero-lead { font-size: 15px; color: var(--muted); max-width: 620px; line-height: 1.7; margin-bottom: 32px; }
+  .hero-kicker { font-size: 17px; font-weight: 650; line-height: 1.45; margin-bottom: 14px; max-width: 680px; }
+  .hero-lead { font-size: 15px; color: var(--muted); max-width: 680px; line-height: 1.75; margin-bottom: 28px; }
   .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 9px 18px; font-size: 13px; font-weight: 600; border-radius: 6px; text-decoration: none; }
   .btn-primary { background: var(--text); color: #fff; }
@@ -54,50 +63,57 @@
 
   section { padding: 52px 0; border-bottom: 1px solid var(--border); }
   section:last-of-type { border-bottom: none; }
-  h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 8px; }
-  .section-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; max-width: 580px; line-height: 1.65; }
+  h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.35px; margin-bottom: 8px; }
+  .section-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; max-width: 640px; line-height: 1.7; }
 
   .problem-box {
     background: var(--surface); border: 1px solid var(--border);
     border-left: 3px solid var(--red); border-radius: 6px; padding: 20px 24px;
   }
-  .problem-box p { font-size: 14px; line-height: 1.7; }
-  .problem-box p + p { margin-top: 10px; }
+  .problem-box p { font-size: 14px; line-height: 1.75; }
+  .problem-box p + p { margin-top: 11px; }
 
   .layers { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 13px; margin-bottom: 16px; }
   .layer-row { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
   .layer-row:last-child { border-bottom: none; }
-  .layer-label { width: 180px; flex-shrink: 0; font-weight: 600; color: var(--muted); font-size: 12px; }
+  .layer-label { width: 190px; flex-shrink: 0; font-weight: 600; color: var(--muted); font-size: 12px; }
   .layer-examples { color: var(--muted); font-size: 13px; }
-  .layer-row.highlight { background: #fffbeb; border-left: 3px solid #d97706; }
+  .layer-row.highlight { background: var(--amber-bg); border-left: 3px solid var(--amber-border); }
   .layer-row.highlight .layer-label { color: #92400e; }
-  .layer-row.highlight .layer-examples { color: #78350f; font-weight: 600; }
+  .layer-row.highlight .layer-examples { color: var(--amber-text); font-weight: 600; }
+
+  .boundary-flow {
+    background: #1e1e2e; border-radius: 6px; padding: 18px 20px;
+    font-family: var(--mono); font-size: 12px; line-height: 1.85;
+    color: #cdd6f4; overflow-x: auto; margin: 20px 0 14px;
+    white-space: pre;
+  }
+  .c-muted { color: #7f849c; }
+  .c-green { color: #a6e3a1; }
+  .c-red { color: #f38ba8; }
+
+  .note {
+    font-size: 13px; color: var(--muted); line-height: 1.7;
+    border-left: 2px solid var(--border); padding-left: 14px; margin-top: 16px;
+  }
 
   .evidence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-  @media (max-width: 560px) { .evidence-grid { grid-template-columns: 1fr; } }
-
-  .evidence-card { border: 1px solid var(--border); border-radius: 6px; padding: 16px; }
-  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 8px; }
-  .card-body { font-size: 13px; line-height: 1.6; }
+  .evidence-card { border: 1px solid var(--border); border-radius: 6px; padding: 17px; }
+  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.45px; color: var(--muted); margin-bottom: 8px; }
+  .card-body { font-size: 13px; line-height: 1.65; }
   .card-body code { font-family: var(--mono); font-size: 11.5px; background: var(--surface); padding: 1px 5px; border-radius: 3px; }
   .pass-badge { display: inline-block; font-size: 11px; font-weight: 600; background: #d1fae5; color: var(--green); padding: 2px 7px; border-radius: 10px; margin-left: 4px; }
 
-  .code-block {
-    background: #1e1e2e; border-radius: 6px; padding: 16px 20px;
-    font-family: var(--mono); font-size: 12px; line-height: 1.8;
-    color: #cdd6f4; overflow-x: auto; margin-bottom: 12px;
-  }
-  .c-muted { color: #6c7086; }
-  .c-green { color: #a6e3a1; }
-
-  .boundary-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
-  .boundary-table th {
+  .proof-table, .boundary-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
+  .proof-table th, .boundary-table th {
     text-align: left; padding: 8px 12px; font-size: 11px; font-weight: 700;
     text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted);
     background: var(--surface); border: 1px solid var(--border);
   }
-  .boundary-table td { padding: 10px 12px; border: 1px solid var(--border); vertical-align: top; line-height: 1.5; font-size: 13px; }
-  .boundary-table td:first-child { font-weight: 600; font-family: var(--mono); font-size: 12px; }
+  .proof-table td, .boundary-table td { padding: 10px 12px; border: 1px solid var(--border); vertical-align: top; line-height: 1.55; font-size: 13px; }
+  .proof-table td:first-child, .boundary-table td:first-child { font-weight: 600; }
+  .boundary-table td:first-child { font-family: var(--mono); font-size: 12px; }
+
   .tag-open { display: inline-block; font-size: 11px; font-weight: 600; background: #dbeafe; color: #1e40af; padding: 1px 7px; border-radius: 10px; }
   .tag-private { display: inline-block; font-size: 11px; font-weight: 600; background: var(--surface); color: var(--muted); padding: 1px 7px; border-radius: 10px; }
 
@@ -106,18 +122,31 @@
   .repo-item:hover { background: var(--surface); }
   .repo-icon { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
   .repo-name { font-size: 13px; font-weight: 600; color: var(--link); margin-bottom: 3px; font-family: var(--mono); }
-  .repo-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .repo-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
   .repo-meta { font-size: 11px; color: var(--muted); margin-top: 5px; font-family: var(--mono); }
 
   .contact-block { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 24px; }
-  .contact-note { font-size: 14px; color: var(--muted); margin-bottom: 20px; line-height: 1.65; }
+  .contact-note { font-size: 14px; color: var(--muted); margin-bottom: 20px; line-height: 1.7; }
   .contact-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
   .contact-row:last-child { margin-bottom: 0; }
   .ci-label { width: 80px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); flex-shrink: 0; }
-  .contact-row a { color: var(--link); text-decoration: none; font-size: 13px; font-family: var(--mono); }
+  .contact-row a { color: var(--link); text-decoration: none; font-size: 13px; font-family: var(--mono); overflow-wrap: anywhere; }
   .contact-row a:hover { text-decoration: underline; }
 
   footer { border-top: 1px solid var(--border); padding: 20px 0; text-align: center; font-size: 12px; color: var(--muted); }
+
+  @media (max-width: 620px) {
+    .container { padding: 0 18px; }
+    .nav-links { gap: 12px; }
+    .nav-links a:nth-child(2), .nav-links a:nth-child(3) { display: none; }
+    .hero { padding: 50px 0 42px; }
+    .hero h1 { font-size: 27px; }
+    .hero-kicker { font-size: 16px; }
+    .evidence-grid { grid-template-columns: 1fr; }
+    .layer-row { align-items: flex-start; flex-direction: column; gap: 4px; }
+    .layer-label { width: auto; }
+    .proof-table, .boundary-table { display: block; overflow-x: auto; }
+  }
 </style>
 </head>
 <body>
@@ -126,8 +155,8 @@
   <div class="container">
     <a href="#" class="nav-logo">Fire<span>Proof</span></a>
     <div class="nav-links">
-      <a href="#problem">Problem</a>
-      <a href="#what">What it is</a>
+      <a href="#gap">The gap</a>
+      <a href="#boundary">Boundary</a>
       <a href="#evidence">Evidence</a>
       <a href="#open">Open source</a>
       <a href="#contact">Contact</a>
@@ -137,172 +166,203 @@
 
 <div class="hero">
   <div class="container">
-    <div class="hero-badge">Receiver-Owned Acceptance Runtime</div>
-    <h1>When AI changes your ERP,<br><em>who owns the acceptance decision?</em></h1>
+    <div class="hero-badge">Receiver-Owned Transaction Acceptance</div>
+    <h1>When an AI agent changes a system of record,<br><em>who decides it was accepted?</em></h1>
+    <p class="hero-kicker">Authorized to act is not the same as accepted by the receiver.</p>
     <p class="hero-lead">
-      FireProof is an acceptance layer that runs inside a system of record.
-      It verifies an AI-issued Authority against a locally pinned trust manifest,
-      checks the current record state inside the database transaction,
-      commits atomically, and writes a signed evidence bundle
-      that can be verified later without calling any external service.
+      FireProof sits at the receiver's transaction boundary. It verifies an AI-initiated change against the receiver's current business state, commits the business mutation and terminal acceptance record together, and produces portable signed evidence of what the receiver accepted — or rejected.
     </p>
     <div class="hero-actions">
-      <a href="#open" class="btn btn-primary">View open-source boundary</a>
-      <a href="#contact" class="btn btn-secondary">Get in touch</a>
+      <a href="#boundary" class="btn btn-primary">See the acceptance boundary</a>
+      <a href="https://github.com/khalidelsoghir200-rgb/fireproof-verifier" class="btn btn-secondary" target="_blank" rel="noopener">Open-source verifier</a>
     </div>
   </div>
 </div>
 
-<section id="problem">
+<section id="gap">
   <div class="container">
-    <h2>The problem</h2>
-    <p class="section-sub">AI agents are starting to write to ERP systems. The governance and audit tooling built around that hasn't caught up to the actual write path.</p>
+    <h2>The gap after authorization</h2>
+    <p class="section-sub">Identity, policy and approvals can decide whether an agent may attempt an action. They do not necessarily tell the receiving system whether that exact transaction is still acceptable against its state at commit time.</p>
     <div class="problem-box">
-      <p>An AI agent proposes replacing a supplier's payment destination. An upstream authority signed the request. A governance platform approved it. There's an entry in a vendor audit log.</p>
-      <p>Six months later the change is disputed. The agent platform is gone. The vendor log is inaccessible. The question is simple: did your ERP actually verify that request, check the live record state, and commit atomically — and can you prove it?</p>
-      <p><strong>With current tooling, no.</strong> Governance tools run before execution. Evidence systems record after. The database transaction itself — the actual acceptance moment — produces nothing independently verifiable.</p>
+      <p><strong>Example:</strong> an agent is authorized to raise a customer's credit limit from €50k to €80k while the account is active, risk band B, record version 17.</p>
+      <p>Before the write reaches the system of record, the account changes to risk band D and version 18. The agent can still be correctly authenticated. The tool call can still be permitted. The original transaction should no longer be accepted.</p>
+      <p>FireProof makes the receiver recompute that decision from its own live state. If the expected state no longer matches, the receiver rejects the transaction and records that terminal result without applying the business mutation.</p>
     </div>
   </div>
 </section>
 
-<section id="what">
+<section id="fit">
   <div class="container">
     <h2>Where FireProof fits</h2>
-    <p class="section-sub">It's not a governance platform, an agent framework, or a logging system. It's a specific layer that none of those cover.</p>
+    <p class="section-sub">FireProof is not an IAM product, AI governance platform, agent framework or observability layer. It is designed to complement those controls at the write boundary.</p>
     <div class="layers">
       <div class="layer-row">
-        <div class="layer-label">Policy / governance</div>
-        <div class="layer-examples">Credo AI, Zenity — approve or block before execution</div>
+        <div class="layer-label">Identity / access</div>
+        <div class="layer-examples">Who is the agent, and may it call this capability?</div>
       </div>
       <div class="layer-row">
-        <div class="layer-label">Agent gateway</div>
-        <div class="layer-examples">Renly, Panopticore — approval gates, observability</div>
+        <div class="layer-label">Policy / approval</div>
+        <div class="layer-examples">Does policy permit the proposed action?</div>
       </div>
       <div class="layer-row highlight">
-        <div class="layer-label">&#11088; Receiver acceptance</div>
-        <div class="layer-examples">FireProof — atomic decision inside the system of record</div>
+        <div class="layer-label">Receiver acceptance</div>
+        <div class="layer-examples">Is this exact mutation acceptable now, against the receiver's current state?</div>
       </div>
       <div class="layer-row">
-        <div class="layer-label">Evidence archive</div>
-        <div class="layer-examples">GARL, Obligra — logging and receipts after the fact</div>
+        <div class="layer-label">Audit / evidence</div>
+        <div class="layer-examples">What durable evidence is retained after the decision?</div>
       </div>
     </div>
-    <p style="font-size:13px;color:var(--muted);line-height:1.65;">
-      The receiver owns its own trust root, manifest pin, current-state check, write transaction, and Fulfillment signing key.
-      An upstream Authority says "this change is authorized." FireProof says "and here is proof that this receiver
-      verified it, matched live state, and committed — or didn't."
-    </p>
+    <p class="note"><strong>The distinction:</strong> an upstream authority can prove “this action was authorized.” FireProof is designed to prove “this receiver verified that exact action against its own state and accepted or rejected it.”</p>
+  </div>
+</section>
+
+<section id="boundary">
+  <div class="container">
+    <h2>The acceptance boundary</h2>
+    <p class="section-sub">The strongest FireProof model requires a receiving system with a controllable transactional boundary. It is not a universal proxy for arbitrary APIs.</p>
+    <div class="boundary-flow"><span class="c-muted">AI agent / orchestration</span>
+        |
+        v
+Identity / policy / approval
+        |
+        v
+Signed, bounded Authority
+        |
+        v
+<span class="c-green">FireProof receiver</span>
+  1. verify trust + exact request
+  2. lock/read current business state
+  3. enforce state, time and replay fences
+  4. accept or reject
+        |
+        v
+<span class="c-green">same receiver transaction</span>
+  business mutation + terminal acceptance record
+        |
+        v
+post-commit signed Fulfillment
+        |
+        v
+portable offline-verifiable evidence</div>
+    <p class="note">If commit acknowledgement is uncertain, the receiver resolves the terminal record instead of blindly retrying the business write. Signing or evidence publication happens after commit and cannot mutate the business row.</p>
   </div>
 </section>
 
 <section id="evidence">
   <div class="container">
-    <h2>What's been built</h2>
-    <p class="section-sub">All of this runs reproducibly on a clean Ubuntu VM at a fixed commit.</p>
+    <h2>Built and tested</h2>
+    <p class="section-sub">The same acceptance model has been exercised across two different business profiles and two different transactional database engines. The implementations are prototypes, not claims of production ERP deployment.</p>
+
+    <table class="proof-table">
+      <thead>
+        <tr>
+          <th>Profile</th>
+          <th>Receiver</th>
+          <th>What was exercised</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Supplier master change</td>
+          <td>PostgreSQL</td>
+          <td>Signed authority, exact-state matching, stale/expired/tampered/replay rejection, atomic host mutation + terminal record, post-commit Fulfillment and offline bundle verification.</td>
+        </tr>
+        <tr>
+          <td>Customer credit limit</td>
+          <td>MySQL / InnoDB</td>
+          <td>Same semantic model in a different domain and engine, including stale-risk rejection, nonce fencing, replay recovery, lost commit acknowledgement recovery, and forced rollback after both transactional writes.</td>
+        </tr>
+      </tbody>
+    </table>
+
     <div class="evidence-grid">
       <div class="evidence-card">
-        <div class="card-title">R2 — Python receiver</div>
-        <div class="card-body">
-          PostgreSQL-backed acceptance runtime.
-          <code>42/42</code> integration tests <span class="pass-badge">passed</span>.
-          Bare request, tampered payload, replay, stale version, expired authority — each rejected without touching the supplier record.
-        </div>
+        <div class="card-title">Python verifier <span class="pass-badge">open source</span></div>
+        <div class="card-body">Standalone offline verification of trust, signatures, canonicalization, commitments and terminal linkage. Verification does not require access to the private receiver runtime or an online FireProof service.</div>
       </div>
       <div class="evidence-card">
-        <div class="card-title">Python verifier (open source)</div>
-        <div class="card-body">
-          Standalone offline verifier — <code>pip install fireproof-verifier</code>. No receiver credentials, no network, no private key. Verifies DSSE, JCS canonicalization, Ed25519 signatures, trust chain, and commitment linkage.
-        </div>
+        <div class="card-title">Independent Go reviewer</div>
+        <div class="card-body">A second implementation provides an independent semantic check. The full Supplier profile path is implemented independently; the extracted generic profile kernel is also tested against the Customer Credit semantics.</div>
       </div>
       <div class="evidence-card">
-        <div class="card-title">Go reviewer (independent)</div>
-        <div class="card-body">
-          Second independent verifier written in Go — pure standard library, no external dependencies. Shares no code with the Python verifier. Both accept the same bundle and produce consistent results. This makes the format independently testable rather than dependent on either implementation.
-        </div>
+        <div class="card-title">Java 17 receiver</div>
+        <div class="card-body">A separate receiver implementation exercises the Supplier acceptance profile and produces bundles accepted by the independent verification path. It is a synthetic receiver implementation, not a production ERP connector.</div>
       </div>
       <div class="evidence-card">
-        <div class="card-title">R4 — Java 17 receiver</div>
-        <div class="card-body">
-          Second independent implementation of the same R2 v0.1 acceptance profile. The bundle it produces passes both the Python verifier and the Go reviewer unchanged.
-        </div>
+        <div class="card-title">Fail-closed transaction semantics</div>
+        <div class="card-body">In the MySQL receiver test, a forced failure after the business update and terminal insert — but before COMMIT — rolls both back. A simulated lost commit acknowledgement is resolved without a second business mutation.</div>
       </div>
     </div>
-    <div class="code-block">
-<span class="c-muted"># Per accepted change, the bundle proves:</span>
-<span class="c-green">&#10003;</span>  Authority signed by the receiver's locally pinned issuer key
-<span class="c-green">&#10003;</span>  Request commitment matches the exact boundary request bytes
-<span class="c-green">&#10003;</span>  Supplier version matched inside the write transaction
-<span class="c-green">&#10003;</span>  Action + nonce fenced — replay returns the existing terminal result
-<span class="c-green">&#10003;</span>  Supplier record updated atomically, or nothing written at all
-<span class="c-green">&#10003;</span>  Fulfillment signed only after the transaction commits
-<span class="c-green">&#10003;</span>  Bundle verifiable offline by any independent party at any later point
-    </div>
-    <p style="font-size:13px;color:var(--muted);line-height:1.65;">
-      This proves the receiver's durable acceptance decision and what it committed.
-      It does not prove a bank transfer completed, a legal obligation was met, or any effect outside the receiver's own transaction.
-    </p>
+
+    <div class="boundary-flow"><span class="c-muted">What receiver-owned evidence can establish</span>
+<span class="c-green">✓</span> authority and request were bound to this action
+<span class="c-green">✓</span> expected business state was checked at the receiver
+<span class="c-green">✓</span> replay and nonce fences were enforced
+<span class="c-green">✓</span> host mutation and terminal decision shared the transaction boundary
+<span class="c-green">✓</span> Fulfillment was signed after durable commit
+<span class="c-green">✓</span> evidence can be verified later without the agent platform</div>
+
+    <p class="note"><strong>Deliberate limits:</strong> FireProof does not prove an external bank transfer completed, that a legal obligation was satisfied, that wall-clock time is objectively true, or that key custody is secure. It proves the receiver-owned acceptance facts encoded by the profile.</p>
   </div>
 </section>
 
 <section id="open">
   <div class="container">
     <h2>Open-source boundary</h2>
-    <p class="section-sub">
-      The protocol spec and the Python verifier are Apache 2.0.
-      Any third party can verify a FireProof bundle with <code style="font-family:var(--mono);font-size:12px;background:var(--surface);padding:1px 5px;border-radius:3px;">pip install fireproof-verifier</code> — no private runtime needed.
-      The receiver runtimes and Go reviewer are separate.
-    </p>
+    <p class="section-sub">The protocol specification and Python verifier are Apache 2.0 so the evidence format can be inspected and verified independently. Receiver implementations remain separate.</p>
     <table class="boundary-table">
       <thead>
         <tr>
           <th>Component</th>
-          <th>What it is</th>
+          <th>Purpose</th>
           <th>Status</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td>fireproof-protocol</td>
-          <td>R2 v0.1 profile spec — schemas, canonicalization rules, safe test vectors, conformance fixtures</td>
+          <td>Evidence profile specification, schemas, canonicalization rules and conformance fixtures</td>
           <td><span class="tag-open">Open — Apache 2.0</span></td>
         </tr>
         <tr>
           <td>fireproof-verifier</td>
-          <td>Python offline verifier — DSSE, JCS, Ed25519, trust chain, commitment linkage. <code style="font-size:11px;font-family:var(--mono);background:var(--surface);padding:1px 4px;border-radius:3px;">pip install fireproof-verifier</code></td>
+          <td>Python offline verifier for DSSE/JCS/Ed25519 trust and commitment linkage</td>
           <td><span class="tag-open">Open — Apache 2.0</span></td>
         </tr>
         <tr>
           <td>fireproof-receiver</td>
-          <td>Python R2 runtime — trust admission, state comparison, atomic transaction, Fulfillment signing</td>
+          <td>Receiver runtimes and transactional acceptance experiments</td>
           <td><span class="tag-private">Private</span></td>
         </tr>
         <tr>
           <td>fireproof-reviewer</td>
-          <td>Go independent reviewer — second verifier implementation, pure standard library</td>
+          <td>Independent Go reviewer and extracted semantic profile kernel</td>
           <td><span class="tag-private">Private</span></td>
         </tr>
         <tr>
           <td>fireproof-jvm</td>
-          <td>Java 17 receiver — second independent R2 v0.1 acceptance runtime</td>
+          <td>Java 17 independent receiver implementation</td>
           <td><span class="tag-private">Private</span></td>
         </tr>
       </tbody>
     </table>
+
     <div class="repo-list">
-      <a href="https://github.com/khalidelsoghir200-rgb/fireproof-protocol" class="repo-item" target="_blank">
+      <a href="https://github.com/khalidelsoghir200-rgb/fireproof-protocol" class="repo-item" target="_blank" rel="noopener">
         <div class="repo-icon">&#128196;</div>
         <div>
           <div class="repo-name">fireproof-protocol</div>
-          <div class="repo-desc">R2 v0.1 evidence profile — schemas, canonicalization rules, safe test vectors</div>
+          <div class="repo-desc">Evidence profiles, schemas, canonicalization rules and safe test vectors.</div>
           <div class="repo-meta">Apache 2.0 · github.com/khalidelsoghir200-rgb/fireproof-protocol</div>
         </div>
       </a>
-      <a href="https://github.com/khalidelsoghir200-rgb/fireproof-verifier" class="repo-item" target="_blank">
+      <a href="https://github.com/khalidelsoghir200-rgb/fireproof-verifier" class="repo-item" target="_blank" rel="noopener">
         <div class="repo-icon">&#128269;</div>
         <div>
           <div class="repo-name">fireproof-verifier</div>
-          <div class="repo-desc">Python offline verifier — validates any R2 bundle without receiver credentials or network access</div>
-          <div class="repo-meta">Apache 2.0 · pip install fireproof-verifier · github.com/khalidelsoghir200-rgb/fireproof-verifier</div>
+          <div class="repo-desc">Offline verification without receiver credentials, private runtime access or a FireProof network service.</div>
+          <div class="repo-meta">Apache 2.0 · github.com/khalidelsoghir200-rgb/fireproof-verifier</div>
         </div>
       </a>
     </div>
@@ -312,35 +372,27 @@
 <section id="contact">
   <div class="container">
     <h2>Contact</h2>
-    <p class="section-sub">
-      This is not a SaaS product and there's no sign-up flow.
-      If you're working on AI-to-ERP write paths, looking at this as a protocol integration,
-      or evaluating the IP — email directly.
-    </p>
+    <p class="section-sub">FireProof is an independent infrastructure project, not a SaaS dashboard. The useful conversation is with teams building write-enabled AI agents or consequential automation into finance, procurement and other systems of record.</p>
     <div class="contact-block">
-      <p class="contact-note">
-        Relevant conversations: enterprise architects dealing with AI agent write paths into ERP,
-        compliance teams working on EU AI Act Article 12 or SOX audit requirements,
-        or anyone seriously evaluating this space.
-      </p>
+      <p class="contact-note">If receiver-owned transaction acceptance maps to a real boundary in your architecture, reach out directly. Technical criticism is equally useful — the point is to find where this primitive is necessary and where existing controls already make it redundant.</p>
       <div class="contact-row">
         <span class="ci-label">Email</span>
         <a href="mailto:khalid@fireproofs.xyz">khalid@fireproofs.xyz</a>
       </div>
       <div class="contact-row">
         <span class="ci-label">LinkedIn</span>
-        <a href="https://www.linkedin.com/in/khalid-elsoghir-6495872b3/" target="_blank">linkedin.com/in/khalid-elsoghir-6495872b3</a>
+        <a href="https://www.linkedin.com/in/khalid-elsoghir-6495872b3/" target="_blank" rel="noopener">linkedin.com/in/khalid-elsoghir-6495872b3</a>
       </div>
       <div class="contact-row">
         <span class="ci-label">GitHub</span>
-        <a href="https://github.com/khalidelsoghir200-rgb" target="_blank">github.com/khalidelsoghir200-rgb</a>
+        <a href="https://github.com/khalidelsoghir200-rgb" target="_blank" rel="noopener">github.com/khalidelsoghir200-rgb</a>
       </div>
     </div>
   </div>
 </section>
 
 <footer>
-  <p>fireproofs.xyz &nbsp;&middot;&nbsp; Receiver-Owned Acceptance Runtime for AI-initiated ERP changes</p>
+  <p>fireproofs.xyz &nbsp;&middot;&nbsp; Receiver-owned transaction acceptance for AI-initiated changes</p>
 </footer>
 
 </body>
